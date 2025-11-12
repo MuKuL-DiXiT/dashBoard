@@ -108,17 +108,27 @@ export default function Dashboard() {
   if (!user) return null
 
   const totalPages = Math.ceil(total / 10)
+  const isAdmin = user.role === 'Admin'
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200">
+    <div className={`min-h-screen ${isAdmin ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <nav className={`${isAdmin ? 'bg-black text-white' : 'bg-white'} border-b ${isAdmin ? 'border-gray-700' : 'border-gray-200'}`}>
         <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">
-            Welcome, {user.name} ({user.role})
-          </h1>
+          <div>
+            <h1 className="text-2xl font-bold">
+              Welcome, {user.name}
+            </h1>
+            <p className={`text-sm ${isAdmin ? 'text-gray-400' : 'text-gray-600'} mt-1`}>
+              {isAdmin ? 'Admin Dashboard' : ' User Dashboard'}
+            </p>
+          </div>
           <button
             onClick={handleLogout}
-            className="px-4 py-2 border border-black rounded-lg hover:bg-gray-50 transition"
+            className={`px-4 py-2 border rounded-lg transition ${
+              isAdmin 
+                ? 'border-gray-600 text-white hover:bg-gray-800' 
+                : 'border-black hover:bg-gray-50'
+            }`}
           >
             Logout
           </button>
@@ -126,6 +136,26 @@ export default function Dashboard() {
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {isAdmin && (
+          <div className="mb-6 bg-gradient-to-r from-gray-800 to-black text-white rounded-2xl p-6 shadow-lg">
+            <h2 className="text-xl font-bold mb-2">Admin Overview</h2>
+            <div className="flex gap-8 mt-4">
+              <div>
+                <p className="text-gray-400 text-sm">Total Items</p>
+                <p className="text-3xl font-bold">{total}</p>
+              </div>
+              <div>
+                <p className="text-gray-400 text-sm">Current Page</p>
+                <p className="text-3xl font-bold">{page}</p>
+              </div>
+              <div>
+                <p className="text-gray-400 text-sm">Access Level</p>
+                <p className="text-3xl font-bold">All</p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="mb-6 flex gap-4">
           <input
             type="text"
@@ -135,19 +165,31 @@ export default function Dashboard() {
               setSearch(e.target.value)
               setPage(1)
             }}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+            className={`flex-1 px-4 py-2 border rounded-lg focus:outline-none ${
+              isAdmin 
+                ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-gray-500' 
+                : 'border-gray-300 focus:border-black'
+            }`}
           />
           <button
             onClick={() => setShowForm(!showForm)}
-            className="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition"
+            className={`px-6 py-2 rounded-lg transition ${
+              isAdmin
+                ? 'bg-white text-black hover:bg-gray-200'
+                : 'bg-black text-white hover:bg-gray-800'
+            }`}
           >
             {showForm ? 'Cancel' : 'New Item'}
           </button>
         </div>
 
         {showForm && (
-          <div className="mb-6 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-            <h2 className="text-xl font-bold mb-4">
+          <div className={`mb-6 rounded-2xl p-6 shadow-sm ${
+            isAdmin 
+              ? 'bg-gray-800 border border-gray-700' 
+              : 'bg-white border border-gray-200'
+          }`}>
+            <h2 className={`text-xl font-bold mb-4 ${isAdmin ? 'text-white' : ''}`}>
               {editingId ? 'Edit Item' : 'Create New Item'}
             </h2>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -155,7 +197,11 @@ export default function Dashboard() {
                 <input
                   {...register('title')}
                   placeholder="Title"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none ${
+                    isAdmin
+                      ? 'bg-gray-900 border-gray-600 text-white placeholder-gray-500 focus:border-gray-500'
+                      : 'border-gray-300 focus:border-black'
+                  }`}
                 />
                 {errors.title && (
                   <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>
@@ -166,13 +212,21 @@ export default function Dashboard() {
                   {...register('description')}
                   placeholder="Description (optional)"
                   rows={3}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none ${
+                    isAdmin
+                      ? 'bg-gray-900 border-gray-600 text-white placeholder-gray-500 focus:border-gray-500'
+                      : 'border-gray-300 focus:border-black'
+                  }`}
                 />
               </div>
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition"
+                  className={`px-6 py-2 rounded-lg transition ${
+                    isAdmin
+                      ? 'bg-white text-black hover:bg-gray-200'
+                      : 'bg-black text-white hover:bg-gray-800'
+                  }`}
                 >
                   {editingId ? 'Update' : 'Create'}
                 </button>
@@ -180,7 +234,11 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={cancelEdit}
-                    className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+                    className={`px-6 py-2 border rounded-lg transition ${
+                      isAdmin
+                        ? 'border-gray-600 text-white hover:bg-gray-700'
+                        : 'border-gray-300 hover:bg-gray-50'
+                    }`}
                   >
                     Cancel
                   </button>
@@ -191,8 +249,14 @@ export default function Dashboard() {
         )}
 
         {items.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-            <p className="text-gray-500">No items found. Create your first item!</p>
+          <div className={`rounded-2xl p-12 text-center ${
+            isAdmin 
+              ? 'bg-gray-800 border border-gray-700' 
+              : 'bg-white border border-gray-200'
+          }`}>
+            <p className={isAdmin ? 'text-gray-400' : 'text-gray-500'}>
+              No items found. Create your first item!
+            </p>
           </div>
         ) : (
           <>
@@ -200,28 +264,44 @@ export default function Dashboard() {
               {items.map((item) => (
                 <div
                   key={item._id}
-                  className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition"
+                  className={`rounded-2xl p-6 shadow-sm hover:shadow-md transition ${
+                    isAdmin
+                      ? 'bg-gray-800 border border-gray-700'
+                      : 'bg-white border border-gray-200'
+                  }`}
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
-                      <h3 className="text-xl font-semibold mb-2">{item.title}</h3>
+                      <h3 className={`text-xl font-semibold mb-2 ${isAdmin ? 'text-white' : ''}`}>
+                        {item.title}
+                      </h3>
                       {item.description && (
-                        <p className="text-gray-600 mb-2">{item.description}</p>
+                        <p className={`mb-2 ${isAdmin ? 'text-gray-400' : 'text-gray-600'}`}>
+                          {item.description}
+                        </p>
                       )}
-                      <p className="text-sm text-gray-400">
+                      <p className={`text-sm ${isAdmin ? 'text-gray-500' : 'text-gray-400'}`}>
                         {new Date(item.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     <div className="flex gap-2 ml-4">
                       <button
                         onClick={() => handleEdit(item)}
-                        className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm"
+                        className={`px-4 py-2 border rounded-lg transition text-sm ${
+                          isAdmin
+                            ? 'border-gray-600 text-white hover:bg-gray-700'
+                            : 'border-gray-300 hover:bg-gray-50'
+                        }`}
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(item._id)}
-                        className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition text-sm"
+                        className={`px-4 py-2 border rounded-lg transition text-sm ${
+                          isAdmin
+                            ? 'border-red-900 text-red-400 hover:bg-red-950'
+                            : 'border-red-300 text-red-600 hover:bg-red-50'
+                        }`}
                       >
                         Delete
                       </button>
@@ -236,17 +316,25 @@ export default function Dashboard() {
                 <button
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50 transition"
+                  className={`px-4 py-2 border rounded-lg disabled:opacity-50 transition ${
+                    isAdmin
+                      ? 'border-gray-600 text-white hover:bg-gray-800'
+                      : 'border-gray-300 hover:bg-gray-50'
+                  }`}
                 >
                   Previous
                 </button>
-                <span className="px-4 py-2">
+                <span className={`px-4 py-2 ${isAdmin ? 'text-white' : ''}`}>
                   Page {page} of {totalPages}
                 </span>
                 <button
                   onClick={() => setPage(page + 1)}
                   disabled={page === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50 transition"
+                  className={`px-4 py-2 border rounded-lg disabled:opacity-50 transition ${
+                    isAdmin
+                      ? 'border-gray-600 text-white hover:bg-gray-800'
+                      : 'border-gray-300 hover:bg-gray-50'
+                  }`}
                 >
                   Next
                 </button>
