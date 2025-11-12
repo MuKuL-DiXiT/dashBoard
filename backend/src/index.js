@@ -8,7 +8,10 @@ const itemRoutes = require('./routes/items');
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors({ 
+  origin: process.env.CORS_ORIGIN || 'http://localhost:3000', 
+  credentials: true 
+}));
 app.use(express.json());
 
 app.use('/auth', authRoutes);
